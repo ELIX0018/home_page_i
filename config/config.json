@@ -1,24 +1,6 @@
 {
   "avatar": "https://trae-api-cn.mchost.guru/api/ide/v1/text_to_image?prompt=professional%20headshot%20portrait%20of%20a%20young%20creative%20professional%20with%20soft%20lighting%20minimalist%20background&image_size=square_hd",
-  "name": "张三",
-  "title": "全栈开发工程师 / 创意设计师",
-  "bio": "热爱技术与艺术的结合，专注于Web开发和用户体验设计。喜欢探索新技术，享受解决问题的过程。工作之余喜欢摄影、旅行和阅读。",
-  "backgroundImage": "https://trae-api-cn.mchost.guru/api/ide/v1/text_to_image?prompt=beautiful%20abstract%20geometric%20background%20with%20gradient%20colors%20purple%20blue%20minimalist%20modern%20aesthetic&image_size=landscape_16_9",
-  "particleColor": "#ffffff",
-  "socialLinks": [
-    {
-      "name": "GitHub",
-      "url": "https://github.com"
-    },
-    {
-      "name": "博客",
-      "url": "https://blog.example.com"
-    },
-    {
-      "name": "邮箱",
-      "url": "mailto:hello@example.com"
-    }
-  ],
+  "backCardDescription": "点击卡片访问相关链接",
   "backCardLinks": [
     {
       "name": "技术文档",
@@ -38,5 +20,23 @@
     }
   ],
   "backCardTitle": "更多链接",
-  "backCardDescription": "点击卡片访问相关链接"
+  "backgroundImage": "https://trae-api-cn.mchost.guru/api/ide/v1/text_to_image?prompt=beautiful%20abstract%20geometric%20background%20with%20gradient%20colors%20purple%20blue%20minimalist%20modern%20aesthetic&image_size=landscape_16_9",
+  "bio": "热爱技术与艺术的结合，专注于Web开发和用户体验设计。喜欢探索新技术，享受解决问题的过程。工作之余喜欢摄影、旅行和阅读。",
+  "name": "张三",
+  "particleColor": "#ffffff",
+  "socialLinks": [
+    {
+      "name": "GitHub",
+      "url": "https://github.com"
+    },
+    {
+      "name": "博客",
+      "url": "https://blog.example.com"
+    },
+    {
+      "name": "邮箱",
+      "url": "mailto:hello@example.com"
+    }
+  ],
+  "title": "开发工程师 / 创意设计师"
 }
