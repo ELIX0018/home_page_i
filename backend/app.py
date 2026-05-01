@@ -32,6 +32,27 @@ def get_config():
     except json.JSONDecodeError:
         return jsonify({"error": "配置文件格式错误"}), 500
 
+@app.route('/api/config', methods=['POST'])
+def update_config():
+    """更新个人主页配置"""
+    try:
+        new_config = request.get_json()
+        
+        if not isinstance(new_config, dict):
+            return jsonify({"success": False, "error": "配置格式错误，必须是对象"}), 400
+        
+        with open(CONFIG_PATH, 'r', encoding='utf-8') as f:
+            json.load(f)
+        
+        with open(CONFIG_PATH, 'w', encoding='utf-8') as f:
+            json.dump(new_config, f, ensure_ascii=False, indent=2)
+        
+        return jsonify({"success": True, "message": "配置已更新"})
+    except json.JSONDecodeError as e:
+        return jsonify({"success": False, "error": f"JSON 格式错误: {str(e)}"}), 400
+    except Exception as e:
+        return jsonify({"success": False, "error": str(e)}), 500
+
 @app.route('/api/messages', methods=['GET'])
 def get_messages():
     """获取所有留言"""
