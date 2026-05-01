@@ -20,27 +20,31 @@
           
           <p v-if="config.bio" class="bio">{{ config.bio }}</p>
           
-          <div class="social-links-wrapper">
-            <div v-if="config.socialLinks && config.socialLinks.length > 0" class="social-links">
-              <a 
-                v-for="(link, index) in config.socialLinks" 
-                :key="index"
-                :href="link.url"
-                target="_blank"
-                rel="noopener noreferrer"
-                class="social-link"
-              >
-                {{ link.name }}
-              </a>
-            </div>
-            
+          <div v-if="config.socialLinks && config.socialLinks.length > 0" class="social-links">
+            <a 
+              v-for="(link, index) in config.socialLinks" 
+              :key="index"
+              :href="link.url"
+              target="_blank"
+              rel="noopener noreferrer"
+              class="social-link"
+            >
+              {{ link.name }}
+            </a>
             <button 
-              class="more-btn" 
+              class="social-link" 
               @click="flipCard"
             >
               更多
             </button>
           </div>
+          <button 
+            v-else
+            class="social-link" 
+            @click="flipCard"
+          >
+            更多
+          </button>
         </div>
       </div>
       
@@ -56,22 +60,15 @@
               v-for="(link, index) in config.backCardLinks" 
               :key="index"
               class="link-card"
-              :class="{ 'clickable': isLinkClickable(link, index), 'last-card': isLastLink(index) }"
+              :class="{ 'clickable': isLinkClickable(link, index) }"
               @click="handleLinkClick(link, index)"
             >
-              <div class="link-icon" v-if="!isLastLink(index)">
+              <div class="link-icon">
                 <span class="icon-text">{{ link.name.charAt(0) }}</span>
-              </div>
-              <div class="link-icon secret-icon" v-else>
-                <span class="icon-text">?</span>
               </div>
               <div class="link-info">
                 <h3 class="link-name">{{ link.name }}</h3>
                 <p class="link-url" v-if="link.url">{{ link.url }}</p>
-                <p class="link-url secret-hint" v-else>点击解锁</p>
-              </div>
-              <div v-if="isLastLink(index) && secretClickCount > 0" class="click-indicator">
-                {{ secretClickCount }}/6
               </div>
             </div>
           </div>
@@ -93,6 +90,13 @@
           <button class="close-btn" @click="closeConfigModal">×</button>
         </div>
         
+        <Transition name="toast">
+          <div v-if="showToast" class="toast-notification">
+            <span class="toast-icon">{{ toastType === 'success' ? '✓' : '✕' }}</span>
+            <span class="toast-message">{{ toastMessage }}</span>
+          </div>
+        </Transition>
+        
         <div class="modal-body">
           <div class="config-info">
             <p>当前配置文件路径：<code>config/config.json</code></p>
@@ -108,10 +112,6 @@
             
             <div v-if="saveError" class="error-message">
               {{ saveError }}
-            </div>
-            
-            <div v-if="saveSuccess" class="success-message">
-              保存成功！
             </div>
           </div>
         </div>
@@ -145,10 +145,25 @@ const showConfigModal = ref(false)
 const secretClickCount = ref(0)
 const configContent = ref('')
 const saveError = ref('')
-const saveSuccess = ref(false)
 const isSaving = ref(false)
+const showToast = ref(false)
+const toastType = ref('success')
+const toastMessage = ref('')
+let toastTimer = null
 let lastClickTime = 0
 const CLICK_TIMEOUT = 2000
+
+const showToastMessage = (type, message) => {
+  if (toastTimer) {
+    clearTimeout(toastTimer)
+  }
+  toastType.value = type
+  toastMessage.value = message
+  showToast.value = true
+  toastTimer = setTimeout(() => {
+    showToast.value = false
+  }, 2500)
+}
 
 const isLastLink = (index) => {
   return props.config.backCardLinks && index === props.config.backCardLinks.length - 1
@@ -199,12 +214,11 @@ const openConfigModal = () => {
 const closeConfigModal = () => {
   showConfigModal.value = false
   saveError.value = ''
-  saveSuccess.value = false
+  showToast.value = false
 }
 
 const saveConfig = async () => {
   saveError.value = ''
-  saveSuccess.value = false
   
   try {
     const parsedConfig = JSON.parse(configContent.value)
@@ -214,13 +228,8 @@ const saveConfig = async () => {
     const response = await axios.post('/api/config', parsedConfig)
     
     if (response.data.success) {
-      saveSuccess.value = true
       emit('config-updated')
-      
-      await nextTick()
-      setTimeout(() => {
-        closeConfigModal()
-      }, 1500)
+      showToastMessage('success', '保存成功！')
     } else {
       saveError.value = response.data.error || '保存失败'
     }
@@ -345,13 +354,6 @@ const saveConfig = async () => {
   border-radius: 10px;
 }
 
-.social-links-wrapper {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  gap: 16px;
-}
-
 .social-links {
   display: flex;
   justify-content: center;
@@ -369,30 +371,14 @@ const saveConfig = async () => {
   font-weight: 500;
   transition: all 0.3s ease;
   border: 1px solid rgba(255, 255, 255, 0.18);
+  font-family: inherit;
+  cursor: pointer;
 }
 
 .social-link:hover {
   background: rgba(255, 255, 255, 0.2);
   transform: translateY(-1px);
   box-shadow: 0 3px 12px rgba(0, 0, 0, 0.08);
-}
-
-.more-btn {
-  padding: 10px 24px;
-  background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
-  color: white;
-  border: none;
-  border-radius: 20px;
-  font-size: 14px;
-  font-weight: 600;
-  cursor: pointer;
-  transition: all 0.3s ease;
-  box-shadow: 0 4px 15px rgba(102, 126, 234, 0.4);
-}
-
-.more-btn:hover {
-  transform: translateY(-2px);
-  box-shadow: 0 6px 20px rgba(102, 126, 234, 0.5);
 }
 
 .back-card {
@@ -457,15 +443,6 @@ const saveConfig = async () => {
   border-color: rgba(255, 255, 255, 0.2);
 }
 
-.link-card.last-card {
-  background: linear-gradient(135deg, rgba(102, 126, 234, 0.2) 0%, rgba(118, 75, 162, 0.2) 100%);
-  border-color: rgba(102, 126, 234, 0.3);
-}
-
-.link-card.last-card:hover {
-  background: linear-gradient(135deg, rgba(102, 126, 234, 0.3) 0%, rgba(118, 75, 162, 0.3) 100%);
-}
-
 .link-icon {
   width: 44px;
   height: 44px;
@@ -476,20 +453,6 @@ const saveConfig = async () => {
   align-items: center;
   margin-right: 14px;
   flex-shrink: 0;
-}
-
-.secret-icon {
-  background: linear-gradient(135deg, #f093fb 0%, #f5576c 100%);
-  animation: pulse 2s ease-in-out infinite;
-}
-
-@keyframes pulse {
-  0%, 100% {
-    box-shadow: 0 0 0 0 rgba(245, 87, 108, 0.4);
-  }
-  50% {
-    box-shadow: 0 0 0 8px rgba(245, 87, 108, 0);
-  }
 }
 
 .icon-text {
@@ -516,23 +479,6 @@ const saveConfig = async () => {
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;
-}
-
-.secret-hint {
-  color: rgba(240, 147, 251, 0.8);
-  font-style: italic;
-}
-
-.click-indicator {
-  position: absolute;
-  top: 8px;
-  right: 8px;
-  background: rgba(245, 87, 108, 0.9);
-  color: white;
-  font-size: 11px;
-  font-weight: 600;
-  padding: 2px 8px;
-  border-radius: 10px;
 }
 
 .back-btn {
@@ -677,14 +623,42 @@ const saveConfig = async () => {
   font-size: 13px;
 }
 
-.success-message {
-  margin-top: 12px;
-  padding: 10px 14px;
-  background: rgba(34, 197, 94, 0.15);
-  border: 1px solid rgba(34, 197, 94, 0.3);
+.toast-notification {
+  position: absolute;
+  top: 70px;
+  left: 50%;
+  transform: translateX(-50%);
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 10px 20px;
+  background: rgba(34, 197, 94, 0.9);
   border-radius: 8px;
-  color: #86efac;
-  font-size: 13px;
+  box-shadow: 0 4px 15px rgba(34, 197, 94, 0.3);
+  z-index: 100;
+}
+
+.toast-icon {
+  font-size: 16px;
+  font-weight: bold;
+  color: white;
+}
+
+.toast-message {
+  font-size: 14px;
+  font-weight: 500;
+  color: white;
+}
+
+.toast-enter-active,
+.toast-leave-active {
+  transition: all 0.3s ease;
+}
+
+.toast-enter-from,
+.toast-leave-to {
+  opacity: 0;
+  transform: translateX(-50%) translateY(-10px);
 }
 
 .modal-footer {
