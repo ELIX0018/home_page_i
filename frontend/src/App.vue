@@ -16,7 +16,7 @@
     <!-- 主内容区 -->
     <div class="main-content">
       <!-- 个人信息卡片 -->
-      <ProfileCard :config="config" />
+      <ProfileCard :config="config" @config-updated="onConfigUpdated" />
     </div>
     
     <!-- 留言板 -->
@@ -70,6 +70,11 @@ const loadMessages = async () => {
 const onMessageAdded = (newMessage) => {
   messages.value.push(newMessage)
   latestMessage.value = { ...newMessage, _timestamp: Date.now() }
+}
+
+// 配置更新后触发
+const onConfigUpdated = () => {
+  loadConfig()
 }
 
 onMounted(() => {

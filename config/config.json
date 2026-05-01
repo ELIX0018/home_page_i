@@ -18,5 +18,25 @@
       "name": "邮箱",
       "url": "mailto:hello@example.com"
     }
-  ]
+  ],
+  "backCardLinks": [
+    {
+      "name": "技术文档",
+      "url": "https://developer.mozilla.org"
+    },
+    {
+      "name": "在线工具",
+      "url": "https://www.json.cn"
+    },
+    {
+      "name": "学习资源",
+      "url": "https://www.runoob.com"
+    },
+    {
+      "name": "更多设置",
+      "url": ""
+    }
+  ],
+  "backCardTitle": "更多链接",
+  "backCardDescription": "点击卡片访问相关链接"
 }
