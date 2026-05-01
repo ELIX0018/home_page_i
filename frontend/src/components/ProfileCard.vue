@@ -248,6 +248,7 @@ const saveConfig = async () => {
 .card-container {
   position: relative;
   width: 100%;
+  min-height: 480px;
   transform-style: preserve-3d;
   transition: transform 0.8s cubic-bezier(0.175, 0.885, 0.32, 1.275);
 }
@@ -751,6 +752,10 @@ const saveConfig = async () => {
 }
 
 @media (max-width: 640px) {
+  .card-container {
+    min-height: 430px;
+  }
+  
   .profile-card {
     padding: 22px 18px;
     margin: 0 8px;
